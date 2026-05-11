@@ -45,3 +45,5 @@ next-env.d.ts
 CLAUDE.md
 AGENTS.md
 openai_implementation_guide.md
+
+.vercel
