@@ -14,7 +14,19 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <ClerkProvider>
+    <ClerkProvider
+      appearance={{
+        variables: {
+          colorBackground: '#111111',
+          colorPrimary: '#ffffff',
+          colorText: '#ffffff',
+          colorTextSecondary: '#afafaf',
+          colorInputBackground: '#1a1a1a',
+          colorInputText: '#ffffff',
+          colorNeutral: '#2a2a2a',
+        },
+      }}
+    >
       <html lang="en" className="h-full">
         <body className="h-full">
           <AppProviders>{children}</AppProviders>

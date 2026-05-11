@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
 
     const supabase = createServerSupabase()
 
-    let convId = conversationId
+    let convId: string | undefined = conversationId
     let previousResponseId: string | undefined
 
     if (convId) {
@@ -58,14 +58,16 @@ export async function POST(req: NextRequest) {
         .insert({ user_id: userId, title: message.slice(0, 60) })
         .select('id')
         .single()
-      convId = data!.id
+      convId = data?.id ?? undefined
     }
 
-    await supabase.from('messages').insert({
-      conversation_id: convId,
-      role: 'user',
-      content: message,
-    })
+    if (convId) {
+      await supabase.from('messages').insert({
+        conversation_id: convId,
+        role: 'user',
+        content: message,
+      })
+    }
 
     let nextInput: unknown[] = [{ role: 'user', content: message }]
     let latestResponseId = ''
@@ -128,21 +130,23 @@ export async function POST(req: NextRequest) {
       break
     }
 
-    await Promise.all([
-      supabase.from('messages').insert({
-        conversation_id: convId,
-        role: 'assistant',
-        content: text,
-        quote_data: lastQuote ?? null,
-      }),
-      supabase
-        .from('conversations')
-        .update({
-          openai_response_id: latestResponseId,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', convId),
-    ])
+    if (convId) {
+      await Promise.all([
+        supabase.from('messages').insert({
+          conversation_id: convId,
+          role: 'assistant',
+          content: text,
+          quote_data: lastQuote ?? null,
+        }),
+        supabase
+          .from('conversations')
+          .update({
+            openai_response_id: latestResponseId,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', convId),
+      ])
+    }
 
     return NextResponse.json({ message: text, quote: lastQuote, conversationId: convId })
   } catch (err: unknown) {
